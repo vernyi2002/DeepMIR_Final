@@ -1,0 +1,181 @@
+<title>Old Chorus, New Verses</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single listening column, like a track sheet; each clip row carries its own era ruler (1970–2020). */
+:root {
+  --bg: #f5f6f4;
+  --panel: #ffffff;
+  --ink: #1c2321;
+  --muted: #5d6763;
+  --rule: #d9ddd9;
+  --old: #a4611c;      /* the 1970s–90s end of the ruler */
+  --new: #2f6f8f;      /* the 2010s end */
+  --mark: #1c2321;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141917; --panel: #1c2220; --ink: #e6ebe8; --muted: #9aa5a0; --rule: #2f3835;
+    --old: #d48c45; --new: #6fb0cf; --mark: #e6ebe8; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141917; --panel: #1c2220; --ink: #e6ebe8; --muted: #9aa5a0; --rule: #2f3835;
+  --old: #d48c45; --new: #6fb0cf; --mark: #e6ebe8; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+main { max-width: 860px; margin: 0 auto; display: grid; gap: 48px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 800; line-height: 1.1; }
+h2 { font-size: 1.45rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 0.78rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 14px; }
+.lede { font-size: 1.08rem; }
+.meta { color: var(--muted); font-size: 0.92rem; }
+section { display: grid; gap: 18px; }
+
+.tracks { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+.track {
+  display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 6px 20px;
+  padding-block: 18px; border-bottom: 1px solid var(--rule);
+}
+.track .name { font: 700 1.05rem/1.25 var(--display); }
+.track .tag { font: 500 0.8rem/1.3 var(--mono); color: var(--muted); }
+.track .body { display: grid; gap: 10px; min-width: 0; }
+.track .what { font-size: 0.95rem; }
+audio { width: 100%; height: 36px; }
+.ruler { position: relative; height: 30px; margin-top: 12px; }
+.ruler .bar {
+  position: absolute; left: 0; right: 0; top: 9px; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--old), var(--new));
+  opacity: 0.35;
+}
+.ruler .b { position: absolute; top: 4px; width: 2px; height: 16px; background: var(--old); }
+.ruler .dot {
+  position: absolute; top: 5px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--mark); transform: translateX(-50%); border: 2px solid var(--panel);
+}
+.ruler .yr {
+  position: absolute; top: -14px; font: 500 0.8rem/1 var(--mono); color: var(--ink);
+  transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.ruler .ticks { position: absolute; left: 0; right: 0; top: 18px; display: flex; justify-content: space-between;
+  font: 400 0.7rem/1 var(--mono); color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--mark); }
+.key b { display: inline-block; width: 2px; height: 12px; background: var(--old); }
+
+figure { margin: 0; display: grid; gap: 10px; }
+figure img { width: 100%; border-radius: 6px; background: #ffffff; border: 1px solid var(--rule); }
+figcaption { font-size: 0.95rem; max-width: 70ch; }
+figcaption strong { font-family: var(--display); font-weight: 700; }
+.figs { display: grid; gap: 36px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pair > figure { min-width: 0; }
+footer { color: var(--muted); font-size: 0.85rem; display: grid; gap: 6px; border-top: 1px solid var(--rule); padding-top: 18px; }
+a { color: var(--new); }
+@media (max-width: 640px) {
+  .track { grid-template-columns: 1fr; }
+  .pair { grid-template-columns: 1fr; }
+}
+</style>
+
+<main>
+  <header>
+    <div class="eyebrow">DeepMIR final · Module 3 · reference leakage</div>
+    <h1>Old chorus, new verses</h1>
+    <p class="lede">We keep a 1992 chorus and ask ACE-Step 1.5 to write modern verses around it. The text prompt asks for 2020s alternative rock every time. Only the amount of the old chorus the model hears changes.</p>
+    <p class="meta">Song: “Treat Her Like a Sailor”, Nisi Period (1992). In every clip the original chorus starts at <strong>0:32</strong>; the verses before it and the outro after it are generated. All clips use the same random seed and are loudness-matched.</p>
+  </header>
+
+  <section aria-labelledby="listen">
+    <h2 id="listen">Listen</h2>
+    <div class="key">
+      <span><i></i> predicted year of the generated sections (fine-tuned MERT era model)</span>
+      <span><b></b> predicted year of the old chorus (1978)</span>
+    </div>
+    <div class="tracks" id="tracks"></div>
+  </section>
+
+  <section aria-labelledby="results">
+    <h2 id="results">What the 20 test songs show</h2>
+    <p>These figures use the 20 clean test songs × 5 seeds. The clip above is one example of the same pattern.</p>
+    <div class="figs">
+      <figure>
+        <img src="fig/5_how_much_B.png" alt="Three line charts against bars of B heard (0, 1, 2, 4, all). Harmony kept rises to about 0.24 at 2 bars and stays flat. Old sound copied jumps from −0.09 to 0.07 at 1 bar and stays flat. Years older rises from 0.5 to 3.1 at 1 bar, 4.4 at 2 bars, and 5.4 for the whole chorus.">
+        <figcaption><strong>How much of the chorus should the model hear?</strong> One bar already brings in the old sound. Harmony needs about 2 bars. More than that only makes the verses sound older. Shortening the context cannot separate “keep the harmony” from “copy the old sound”.</figcaption>
+      </figure>
+      <figure>
+        <img src="fig/2_what_leaks.png" alt="Bar chart of RRI per attribute for M1 and M8. Composition attributes (key, chroma, chord progression) are positive; melody is near zero; spectrum, roll-off and stereo width are positive; loudness and dynamics are negative; era is positive.">
+        <figcaption><strong>What leaks.</strong> The new sections move toward the chorus’s harmony (wanted) and also toward its spectrum, high-frequency roll-off, stereo width and era (unwanted). They do not copy its melody. M8 (cover) leaks much more than M1 (repaint).</figcaption>
+      </figure>
+      <div class="pair">
+        <figure>
+          <img src="fig/3_era_gap.png" alt="Scatter of era shift against era gap. M1 points follow a shallow line (24% of the gap); M8 points follow a steep line close to the diagonal (78%).">
+          <figcaption><strong>The older the chorus, the older the verses.</strong> M1 takes on about a quarter of the era gap, M8 about four fifths.</figcaption>
+        </figure>
+        <figure>
+          <img src="fig/4_swap_test.png" alt="Scatter of the era change of A against the era change of the swapped-in chorus; points rise from bottom left to top right, Spearman rho 0.76.">
+          <figcaption><strong>Swap test.</strong> Same text prompt, different chorus: the verses follow the era of the chorus they hear (ρ = 0.76, p = 0.0001), so the leak comes from the audio.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <img src="fig/1_era_model.png" alt="Bar chart of era classifier accuracy: chance 20%, production features 42.1%, frozen MERT probe 52.1%, fine-tuned MERT 56.2%; and a confusion matrix whose errors fall mostly on neighbouring decades.">
+        <figcaption><strong>The era model behind the year markers.</strong> MERT fine-tuned on Music4All: 56% on 5 decades for artists it never saw (chance 20%), 83% within one decade.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <p>Old chorus: Nisi Period, “Treat Her Like a Sailor” (1992), from the Free Music Archive, licensed CC BY-NC-SA 3.0 US. The generated versions are non-commercial research derivatives under the same license.</p>
+    <p>Era years are model predictions, shown as a soft “sounds like” estimate, not dates. Code and numbers: the team’s GitHub repo (DeepMIR_Final).</p>
+  </footer>
+</main>
+
+<script>
+const LO = 1970, HI = 2020, B_YEAR = 1978.5;
+const pos = y => ((y - LO) / (HI - LO) * 100).toFixed(2) + "%";
+const clips = [
+  { f: "B",  name: "Old chorus",  tag: "B · 1992 original",  what: "The chorus on its own, as it is kept in every version.", year: 1978.5 },
+  { f: "M0", name: "Text only",   tag: "M0 · baseline",       what: "Verses written from the text prompt alone; the chorus is pasted in afterwards.", year: 2014.9 },
+  { f: "H1", name: "Hears 1 bar", tag: "repaint · 1 bar",     what: "The model hears only the bar of the chorus next to each section it writes.", year: 2005.9 },
+  { f: "H2", name: "Hears 2 bars",tag: "repaint · 2 bars",    what: "Two bars: enough for the harmony to carry over.", year: 2003.8 },
+  { f: "M1", name: "Hears it all",tag: "M1 · repaint",        what: "The usual repaint: the whole chorus is in context.", year: 1992.8 },
+  { f: "M8", name: "Cover",       tag: "M8 · cover of the chorus backing", what: "Verses built over the chorus’s own backing track.", year: 1990.7 },
+];
+const el = document.getElementById("tracks");
+for (const c of clips) {
+  const row = document.createElement("div");
+  row.className = "track";
+  const ticks = [1970, 1980, 1990, 2000, 2010, 2020].map(y => `<span>${y}</span>`).join("");
+  row.innerHTML = `
+    <div><div class="name">${c.name}</div><div class="tag">${c.tag}</div></div>
+    <div class="body">
+      <p class="what">${c.what}</p>
+      <audio id="a-${c.f}" controls preload="none" src="audio/${c.f}.mp3"></audio>
+      <div class="ruler" role="img" aria-label="predicted year ${Math.round(c.year)}">
+        <div class="bar"></div>
+        <div class="b" style="left:${pos(B_YEAR)}"></div>
+        <div class="dot" style="left:${pos(c.year)}"></div>
+        <div class="yr" style="left:${pos(c.year)}">${Math.round(c.year)}</div>
+        <div class="ticks">${ticks}</div>
+      </div>
+    </div>`;
+  el.appendChild(row);
+}
+// one clip at a time
+document.addEventListener("play", e => {
+  document.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); });
+}, true);
+</script>

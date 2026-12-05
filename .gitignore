@@ -18,6 +18,7 @@ work/*
 !work/m3_d3/
 !work/era/
 !work/d3/
+!work/slides/
 work/d3/ranked/
 work/m3/feat/
 work/m3_d3/feat/
