@@ -72,6 +72,25 @@ What the two tests showed:
 
 Numbers: `work/m3_d3/report_numbers_ft.json` (`_clean` for the robustness run). Figures: `work/m3_d3/tests_ft.png` and `work/m3_d3/rri_main_ft.png`.
 
+### How much of B should the model hear? (`scripts/d3_hear.py`, `scripts/m3_hear.py`)
+
+These are M1 repaint chains that hear only the 0, 1, 2 or 4 bars of B next to the section being generated, with the rest of B muted. They use the same 24 songs and 5 seeds as M1, and the full B is pasted back afterwards. Clean set: 20 songs; vs A0:
+
+| Bars of B heard | 0 | 1 | 2 | 4 | all (M1) |
+|---|---|---|---|---|---|
+| Composition RRI (harmony kept) | 0.01 | 0.15 | **0.24** | 0.25 | 0.25 |
+| Production RRI (sound copied) | −0.09 | **0.07** | 0.10 | 0.09 | 0.08 |
+| Era shift (years) | −0.5 | −3.1 | **−4.4** | −4.2 | −5.4 |
+
+- With 0 bars the repaint behaves like text-only generation, which supports M0 as the baseline.
+- **A single bar already brings in most of the production and era leakage.**
+- Harmony saturates at 2 bars.
+- Beyond that, more B only adds about 1 more year of era leakage (4 bars → all: p = 0.02).
+
+Conclusion: cutting the context cannot keep the harmony without also copying the old sound. That is the gap Module 2's training is meant to close.
+
+Figure: `work/m3_d3/hear_ft_clean.png`.
+
 ### Files
 
 | Path | What |
@@ -82,6 +101,7 @@ Numbers: `work/m3_d3/report_numbers_ft.json` (`_clean` for the robustness run). 
 | `scripts/m3_mert.py`, `m3_era.py` | MERT features; linear probe, MLP and production baselines |
 | `scripts/m3_era_ft.py` | Fine-tuned era model (LP-FT); runs in `work/era/ft/*/result.json` |
 | `scripts/m3_rri.py`, `m3_tests.py` | RRI, and the main/T/S/era-gap analyses (`M3_SET=d3`, `M3_ERA=ft`) |
+| `scripts/d3_hear.py`, `m3_hear.py` | "How much of B" generations (H0–H4) and their curves |
 | `scripts/d3_pick.py`, `d3_prep.py`, `d3_gen.py` | Build the D3 test set and its generation jobs |
 | `work/d3/songs.json` | The 24 D3 songs: key, tempo, group, T/S settings |
 | `work/m3_d3/*_ft.*` | D3 results with the fine-tuned era model (files without `_ft` use the probe) |

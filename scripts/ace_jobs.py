@@ -27,6 +27,7 @@ for v in ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]
 p = argparse.ArgumentParser()
 p.add_argument("jobs")
 p.add_argument("--config", default="acestep-v15-sft")
+p.add_argument("--clean_raw", action="store_true", help="delete ACE-Step's own copies (_raw/) after each job")
 args = p.parse_args()
 
 jobs = [j for j in json.load(open(args.jobs)) if not Path(j["out"]).exists()]
@@ -89,6 +90,8 @@ for i, job in enumerate(jobs, 1):
         print(f"[{i}/{len(jobs)}] FAILED {job['out']}: {ex}")
         continue
     shutil.copy(path, job["out"])
+    if args.clean_raw:
+        shutil.rmtree(Path(job["out"]).parent / "_raw", ignore_errors=True)
     dt = time.time() - t0
     print(f"[{i}/{len(jobs)}] {task} -> {job['out']} ({dt:.0f}s)")
     with open(log_path, "a") as f:
