@@ -91,6 +91,43 @@ Conclusion: cutting the context cannot keep the harmony without also copying the
 
 Figure: `work/m3_d3/hear_ft_clean.png`.
 
+### Using Module 3 as a fix: best-of-N reranking (`scripts/m3_rerank.py`)
+
+This step needs no training. For each song, we take all 20 repaint candidates we already generated (M1, H1, H2 and H4, each × 5 seeds) and keep one. Each candidate gets a score:
+
+score = (key + chroma RRI) − max(0, years older than A0) / 10
+
+The era part uses the fine-tuned era model. The pick is then checked on measurements the score never sees:
+- chord-progression RRI
+- the five hand-made production features (no MERT)
+- a second fine-tuned era model (`ft2`, trained with augmentation)
+- the frozen-MERT linear probe
+
+Gain of the pick over a random candidate (clean set, 20 songs, mean ± s.e.m.; p from Wilcoxon over songs):
+
+| | Random candidate | Reranked pick | p |
+|---|---|---|---|
+| Harmony RRI, key + chroma (used to pick) | 0.26 | 0.76 | <1e-4 |
+| Era shift, ft model (used to pick) | −4.3 yr | −0.2 yr | <1e-4 |
+| **Chord-progression RRI (held out)** | 0.15 | **0.38** | 0.001 |
+| **Production RRI (held out)** | 0.085 | **0.070** | 0.76 (not raised) |
+| **Era shift, ft2 model (held out)** | −3.9 yr | **−0.6 yr** | <1e-4 |
+| Era shift, linear probe (held out) | −2.4 yr | −1.1 yr | 0.07 |
+
+With 20 candidates per song, the pick keeps more of B's harmony than a random candidate, and its era stays within a year of A0. Production copying does not go up. Picking on harmony alone keeps the 5-year era leak and raises production RRI to 0.15. Picking on era alone lowers production RRI to −0.04, but its harmony RRI (0.27) is no better than a random pick's. The candidates picked come from all four context settings (M1 40 %, H4 30 %, H2 15 %, H1 15 %).
+
+Caveat: all checks except the listening test use models or features computed from the same audio. A small A/B listening test (pick vs random) is the real held-out check.
+
+Outputs: `work/m3_d3/rerank{,_clean}.{json,png}` and `rerank_curve*.csv` (best-of-N for N = 1–20). `rerank_cands*.csv` has per-candidate scores. The probe's `era_probs.csv` now also covers H1–H4; the old rows are unchanged.
+
+### Era over time (`scripts/m3_era_time.py`)
+
+We slide a 10 s window (hop 2 s) over every whole output and predict a year for each window. Each window lies fully inside A or fully inside B. The mean over A of these short windows agrees with the 30 s A-year (r = 0.90).
+
+On cross-era songs, A0 is flat right up to B. M1 is already about 2 years older at the start of the song and gets older near B: −3.9 yr in the last 4 bars before B vs −2.1 yr in the first 4 bars (p = 0.015, clean 20 songs). The reranked pick stays close to A0 throughout. M8 is about 11 years older everywhere.
+
+Figure: `work/m3_d3/era_time_clean.png`. Left: mean curve over the cross-era songs. Right: one example, the song whose B sounds oldest.
+
 ### Files
 
 | Path | What |
