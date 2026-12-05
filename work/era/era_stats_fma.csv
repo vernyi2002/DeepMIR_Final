@@ -1,0 +1,6 @@
+,rolloff,rolloff,rolloff,width,width,width,lufs,lufs,lufs,crest,crest,crest,noise,noise,noise,mono,mono,mono
+,median,mean,std,median,mean,std,median,mean,std,median,mean,std,median,mean,std,median,mean,std
+era,,,,,,,,,,,,,,,,,,
+2000s,3929.81,3983.35,1716.76,-11.45,-15.64,15.7,-13.06,-inf,,12.27,-inf,,-3.88,-5.2,4.86,0.0,0.06,0.23
+2010s,3959.42,4010.75,1732.54,-10.39,-13.22,11.69,-12.27,-12.87,4.84,11.9,11.98,2.21,-3.4,-5.11,8.19,0.0,0.02,0.13
+pre2000,3629.69,3843.66,1674.94,-8.81,-14.9,17.17,-13.85,-inf,,12.43,-inf,,-3.91,-5.98,10.78,0.0,0.07,0.26

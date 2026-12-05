@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 207,
+  "key": "F major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Voodoo Puppets - Alice In Horror Land (FMA 92764, 2013), 41.06-50.34 s",
+  "era": {
+    "B": 2013,
+    "A": "2020s"
+  },
+  "group": "same"
+}

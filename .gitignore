@@ -1,0 +1,27 @@
+# Audio, datasets, generations and caches stay on the server (too big; Music4All is research-use only)
+data/
+outputs/
+.cache/
+__pycache__/
+*.wav
+*.mp3
+*.flac
+*.npy
+*.npz
+*.pt
+*.pkl
+*.log
+
+# work/: only Module 3 result tables and figures are tracked
+work/*
+!work/m3/
+!work/m3_d3/
+!work/era/
+!work/d3/
+work/d3/ranked/
+work/m3/feat/
+work/m3_d3/feat/
+# Music4All per-clip lists (track ids, artists, titles) stay off GitHub; per-decade summaries are fine
+work/era/m4a_*
+work/era/prod_m4a.csv
+work/era/shard*.csv

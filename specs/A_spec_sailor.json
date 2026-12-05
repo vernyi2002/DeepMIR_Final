@@ -1,0 +1,18 @@
+{
+  "genre": "modern alternative rock",
+  "tags": "modern alternative rock, 2020s, polished production, tight punchy drums, layered electric guitars, deep bass, male vocal, driving, wide stereo, bright modern mix",
+  "tempo_bpm": 120,
+  "key": "A major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Nisi Period - Treat Her Like a Sailor (1992), FMA 87363, 110.49-126.15 s",
+  "era": {
+    "B": 1992,
+    "A": "2020s"
+  }
+}

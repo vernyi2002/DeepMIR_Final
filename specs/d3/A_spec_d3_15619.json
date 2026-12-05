@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie electronic pop",
+  "tags": "modern indie electronic pop, 2020s, polished production, tight drum machine, glossy synths, deep bass, female vocal, wide stereo, bright modern mix",
+  "tempo_bpm": 65,
+  "key": "B minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Silica Gel - Trade Ya (FMA 15619, 1999), 64.53-94.05 s",
+  "era": {
+    "B": 1999,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

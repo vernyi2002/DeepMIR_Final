@@ -1,0 +1,10 @@
+{
+  "genre": "acoustic indie pop",
+  "tags": "acoustic indie pop, quirky, upbeat, male vocal, acoustic guitar, bass, light drums, warm",
+  "tempo_bpm": 80,
+  "key": "E major",
+  "vocal_range": ["C#3", "C#4"],
+  "structure": ["intro", "verse", "pre-chorus", "chorus", "outro"],
+  "chorus_source": "B: Jonathan Coulton - Code Monkey (34.82-58.82 s)",
+  "length_sec": 78
+}

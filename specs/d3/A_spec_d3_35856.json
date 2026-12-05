@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 109,
+  "key": "F# minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Zero-D - Coconut Wireless (FMA 35856, 1985), 110.71-128.23 s",
+  "era": {
+    "B": 1985,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

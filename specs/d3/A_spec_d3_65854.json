@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 122,
+  "key": "C major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Tift Merritt - Sweet Spot (FMA 65854, 2012), 80.43-96.43 s",
+  "era": {
+    "B": 2012,
+    "A": "2020s"
+  },
+  "group": "same"
+}

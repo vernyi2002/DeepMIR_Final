@@ -1,0 +1,18 @@
+{
+  "genre": "modern indie folk pop",
+  "tags": "modern indie folk pop, 2020s, warm acoustic guitar, soft piano, subtle drums, male vocal, intimate, heartfelt, polished modern mix",
+  "tempo_bpm": 110,
+  "key": "C# major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Lior - This Old Love (2008), FMA 6855, 48.8-70.49 s",
+  "era": {
+    "B": 2008,
+    "A": "2020s"
+  }
+}

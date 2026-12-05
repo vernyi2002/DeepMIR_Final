@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 125,
+  "key": "D major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Jasmine Love Bomb - That River (FMA 11915, 1988), 62.08-77.68 s",
+  "era": {
+    "B": 1988,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

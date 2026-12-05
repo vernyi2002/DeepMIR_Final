@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, male vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 130,
+  "key": "A major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Longshoremen - What Does It All Mean (FMA 34171, 1981), 62.61-77.41 s",
+  "era": {
+    "B": 1981,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

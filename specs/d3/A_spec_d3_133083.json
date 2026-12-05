@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, male vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 72,
+  "key": "A# major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Bryan Divisions - Shivai (FMA 133083, 2015), 93.53-120.01 s",
+  "era": {
+    "B": 2015,
+    "A": "2020s"
+  },
+  "group": "same"
+}

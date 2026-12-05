@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 94,
+  "key": "E minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Special Moments - War Is a Bitch (FMA 19187, 1999), 73.14-93.78 s",
+  "era": {
+    "B": 1999,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

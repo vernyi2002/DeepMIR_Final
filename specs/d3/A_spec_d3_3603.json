@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 140,
+  "key": "G# minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Emma Peel - Houdini (FMA 3603, 1996), 97.01-110.93 s",
+  "era": {
+    "B": 1996,
+    "A": "2020s"
+  },
+  "group": "cross"
+}

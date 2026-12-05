@@ -1,0 +1,18 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, jangly clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 118,
+  "key": "D major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Throwing Muses - Stand Up (1985), FMA 82462, 54.08-71.5 s",
+  "era": {
+    "B": 1985,
+    "A": "2020s"
+  }
+}

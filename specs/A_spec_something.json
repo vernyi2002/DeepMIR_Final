@@ -1,0 +1,18 @@
+{
+  "genre": "modern R&B",
+  "tags": "modern r&b, 2020s, smooth, 808 bass, crisp hi-hats, lush electric piano, male vocal, soulful, polished, wide stereo",
+  "tempo_bpm": 95,
+  "key": "A# major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: airtone - something (FMA 28551, year unknown), 50.03-75.03 s",
+  "era": {
+    "B": null,
+    "A": "2020s"
+  }
+}

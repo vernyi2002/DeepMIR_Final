@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 59,
+  "key": "D# minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Juan Michel Maurice - Pure Whool Heart (FMA 114815, 2015), 179.05-210.97 s",
+  "era": {
+    "B": 2015,
+    "A": "2020s"
+  },
+  "group": "same"
+}

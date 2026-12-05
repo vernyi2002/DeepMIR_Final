@@ -1,0 +1,86 @@
+# Cross-era sampling (DeepMIR final project)
+
+We keep an old chorus **B** and let ACE-Step 1.5 generate modern sections **A** around it. Plan and module split: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
+
+This repo holds code, text specs and small result tables. **Audio, datasets, generations and model weights are not in git.** The model weights are on the team's shared drive. Music4All audio and its per-track lists must never be uploaded (research-use only).
+
+## Module 3: what leaks from B into A
+
+There are two parts.
+
+1. **RRI (Relative Reference Influence).** For each attribute x, RRI measures how much closer A moved to B than a no-reference generation A0 (method M0):
+
+   RRI_x = [d_x(A0,B) − d_x(A,B)] / d_x(A0,B)
+
+   The attributes are:
+   - composition: key, chroma, chord progression
+   - tempo
+   - melody
+   - production: LTAS, roll-off, stereo width, LUFS, crest
+   - era
+
+2. **Era classifier.** MERT-v1-95M with its top 8 layers fine-tuned on Music4All. It sorts audio into 5 decades, from the 60s/70s to the 2010s.
+
+   | Model (test set of unseen artists) | Exact decade | Within ±1 decade |
+   |---|---|---|
+   | Fine-tuned MERT, 3 training seeds | **56.2 ± 0.4 %** | **82.5 %** |
+   | Linear probe on frozen MERT | 52.1 % | 79.7 % |
+   | Production features only | 42.1 % | – |
+   | CLAP zero-shot (on FMA) | ~35 % | – |
+   | Chance | 20 % | – |
+
+   On FMA, a different dataset the model never saw, it scores 43.7 % over 3 classes.
+
+### Predict the era of any audio file (runs on your own machine)
+
+1. Download `m3_era_model/` (`model.pt` and `result.json`) from the shared drive.
+2. Install the packages and run the script:
+
+```bash
+pip install torch "transformers==4.57.*" librosa soundfile pandas
+python scripts/m3_predict_year.py --model m3_era_model my_song.wav some_folder/ --out years.csv
+```
+
+The output has one row per file: five decade probabilities and `exp_year`. `exp_year` is a soft "sounds like year X" estimate, not a release date.
+
+The script runs on a CPU too, at about 1.3 s per 30 s of audio, plus a one-time model download. You can also call it from Python:
+
+```python
+from m3_predict_year import EraPredictor
+P = EraPredictor("m3_era_model")
+P.predict("aged_chorus.wav")      # {'60s70s': ..., ..., 'exp_year': 1983.4}
+```
+
+For example, Module 2 can check its aging: an aged chorus should get a lower `exp_year` than the original.
+
+### Main results (D3: 24 songs, M0/M1/M8 × 5 seeds, plus T and S tests × 3 seeds)
+
+| | M1 (repaint chain) | M8 (cover with guide) |
+|---|---|---|
+| A sounds older than A0 by | 5.3 ± 1.0 yr (p < 0.001) | 19.2 ± 2.2 yr |
+| Share of the A0→B era gap absorbed (slope) | 22 % | 81 % |
+| Composition RRI | > 0: harmony moves toward B | larger, but no verse vocals |
+
+What the two tests showed:
+- **Swap test (S):** we swap in a chorus from a different era. A follows the era of the B it hears (ρ = 0.66, p = 0.0004), so the leakage comes from the audio, not from the text prompt.
+- **Transpose test (T):** we shift B by ±2 semitones. A's chroma follows the B it actually hears (p < 1e-4).
+
+Numbers: `work/m3_d3/report_numbers_ft.json`. Figures: `work/m3_d3/tests_ft.png` and `work/m3_d3/rri_main_ft.png`.
+
+### Files
+
+| Path | What |
+|---|---|
+| `scripts/m3_predict_year.py` | Standalone era prediction (above) |
+| `scripts/m3_era_select.py`, `m3_m4a_select.py` | Build the FMA and Music4All era sets (artist-level split) |
+| `scripts/m3_era_stats.py` | Per-decade production statistics → `work/era/era_stats_*.csv/png` (input to Module 2's aging) |
+| `scripts/m3_mert.py`, `m3_era.py` | MERT features; linear probe, MLP and production baselines |
+| `scripts/m3_era_ft.py` | Fine-tuned era model (LP-FT); runs in `work/era/ft/*/result.json` |
+| `scripts/m3_rri.py`, `m3_tests.py` | RRI, and the main/T/S/era-gap analyses (`M3_SET=d3`, `M3_ERA=ft`) |
+| `scripts/d3_pick.py`, `d3_prep.py`, `d3_gen.py` | Build the D3 test set and its generation jobs |
+| `work/d3/songs.json` | The 24 D3 songs: key, tempo, group, T/S settings |
+| `work/m3_d3/*_ft.*` | D3 results with the fine-tuned era model (files without `_ft` use the probe) |
+
+### Scoring new generations (e.g. Module 2's LoRA)
+
+Upload the files to the shared drive as `<song>/<method>/cand<c>.wav`, using the D3 song keys, where candidate c uses seed 2000 + 10·c (cand1 = 2010). The Module 3 owner then reruns `m3_mert.py rri`, `m3_era_ft.py apply`, `m3_rri.py` and `m3_tests.py` on the server. The new method then appears in every table next to M0, M1 and M8.

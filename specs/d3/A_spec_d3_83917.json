@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 105,
+  "key": "E major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Eleni Mandell - Magic Summertime (FMA 83917, 2013), 147.09-165.57 s",
+  "era": {
+    "B": 2013,
+    "A": "2020s"
+  },
+  "group": "same"
+}

@@ -1,0 +1,11 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean and fuzzy electric guitars, deep bass, male vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 172.3,
+  "key": "A minor",
+  "vocal_range": ["D3", "A#4"],
+  "structure": ["intro", "verse", "pre-chorus", "chorus", "outro"],
+  "chorus_source": "B: Pitchman - Route 13 (1993), FMA 62655, 193.26-218.26 s",
+  "era": {"B": 1993, "A": "2020s"},
+  "length_sec": 81
+}

@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 59,
+  "key": "D major",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Krestovsky - Deep Space Island (FMA 113576, 2015), 74.32-98.72 s",
+  "era": {
+    "B": 2015,
+    "A": "2020s"
+  },
+  "group": "same"
+}

@@ -1,0 +1,19 @@
+{
+  "genre": "modern indie rock",
+  "tags": "modern indie rock, 2020s, polished production, punchy tight drums, clean electric guitars, deep bass, female vocal, energetic, wide stereo, bright modern mix",
+  "tempo_bpm": 90,
+  "key": "G minor",
+  "structure": [
+    "intro",
+    "verse",
+    "pre-chorus",
+    "chorus",
+    "outro"
+  ],
+  "chorus_source": "B: Peter Case - House Rent Jump (FMA 57654, 2011), 79.18-100.62 s",
+  "era": {
+    "B": 2011,
+    "A": "2020s"
+  },
+  "group": "same"
+}
