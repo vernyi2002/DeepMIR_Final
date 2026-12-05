@@ -59,13 +59,18 @@ For example, Module 2 can check its aging: an aged chorus should get a lower `ex
 |---|---|---|
 | A sounds older than A0 by | 5.3 ± 1.0 yr (p < 0.001) | 19.2 ± 2.2 yr |
 | Share of the A0→B era gap absorbed (slope) | 22 % | 81 % |
-| Composition RRI | > 0: harmony moves toward B | larger, but no verse vocals |
+| Composition RRI (0 = no influence) | 0.20 (p = 0.005) | 0.16 (p = 0.01); its verses have no vocals |
 
 What the two tests showed:
 - **Swap test (S):** we swap in a chorus from a different era. A follows the era of the B it hears (ρ = 0.66, p = 0.0004), so the leakage comes from the audio, not from the text prompt.
 - **Transpose test (T):** we shift B by ±2 semitones. A's chroma follows the B it actually hears (p < 1e-4).
 
-Numbers: `work/m3_d3/report_numbers_ft.json`. Figures: `work/m3_d3/tests_ft.png` and `work/m3_d3/rri_main_ft.png`.
+**Robustness check (`M3_CLEAN=1`):** we drop the 4 songs whose B is not a sung chorus. For 2 of them allin1 found no chorus; the other 2 choruses are barely sung. The S test also skips 1 song whose swapped B had to be stretched 1.48×. Every conclusion holds on the remaining 20 songs:
+- M1 era shift: −5.4 yr
+- composition RRI: 0.25 (p < 0.001)
+- S-test era ρ: 0.76 (p = 0.0001)
+
+Numbers: `work/m3_d3/report_numbers_ft.json` (`_clean` for the robustness run). Figures: `work/m3_d3/tests_ft.png` and `work/m3_d3/rri_main_ft.png`.
 
 ### Files
 

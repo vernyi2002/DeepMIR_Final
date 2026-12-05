@@ -19,6 +19,7 @@ the song spread.
 Usage (mir env): python scripts/m3_tests.py  -> work/m3_d3/tests_*.csv, report_numbers.json, tests.png
 """
 import json, os, pickle
+from pathlib import Path
 os.environ["M3_SET"] = "d3"
 import sys; sys.path.insert(0, "scripts")
 import numpy as np, pandas as pd
@@ -30,6 +31,20 @@ W, SUF = R.W, R.SUF
 D = pd.read_csv(W / f"rri_dist{SUF}.csv")
 P = pd.read_csv(W / f"rri_per_song{SUF}.csv")
 E = pd.read_csv(W / f"era_probs{SUF}.csv"); E[["s", "m", "c"]] = E.key.str.split("|", expand=True)
+# M3_CLEAN=1: robustness run without songs whose B is not a sung chorus (allin1 found no chorus -> fallback
+# section, or the chorus is barely sung: voiced share < 0.2 or Whisper found no lyrics); the S test also
+# skips songs whose swapped B had to be stretched by more than 1.3x. Outputs get the suffix _clean.
+CLEAN = os.environ.get("M3_CLEAN") == "1"
+if CLEAN:
+    bad = lambda k: (json.load(open(f"work/chorus/{k}/B_info.json")).get("cut_fallback", False)
+                     or META[k].get("voiced", 1) < 0.2
+                     or (Path(f"work/chorus/{k}/chorus_lyrics.txt").exists()
+                         and not open(f"work/chorus/{k}/chorus_lyrics.txt").read().strip()))
+    DROP = [k for k in SONGS if (Path(f"work/chorus/{k}/B_info.json").exists() and bad(k))]
+    SONGS = [k for k in SONGS if k not in DROP]
+    D, P = D[~D.song.isin(DROP)], P[~P.song.isin(DROP)]
+    SUF += "_clean"
+    print("clean run, dropped:", DROP)
 YR = E.set_index("key").exp_year
 feat = lambda k, m, c: pickle.load(open(W / "feat" / (f"{k}_{m}_{c}.pkl" if m[:1] != "B" else f"{k}_{m}.pkl"), "rb"))
 sem = lambda x: np.nanstd(x, ddof=1) / np.sqrt(np.sum(~np.isnan(x))) if np.sum(~np.isnan(x)) > 1 else np.nan
@@ -97,6 +112,8 @@ print("\n== T (transposed B): mean, sem over songs\n", json.dumps(T2, indent=1))
 eps = {x: 0.1 * np.nanmedian(D[f"sh_{x}"]) for x in R.COMP + R.PROD + ["tempo"]}     # same floor as RRI
 rs = []
 for k in SONGS:
+    if CLEAN and abs(np.log(META[k].get("S_tempo_ratio", 1))) > np.log(1.3):
+        continue
     bS = feat(k, "B_S", "-")
     m1 = [feat(k, "M1", f"cand{c}") for c in range(1, 4)]
     sw = [feat(k, "S", f"cand{c}") for c in range(1, 4)]
@@ -155,7 +172,7 @@ ax[0].set_title("RRI vs A0 (M0), mean ± s.e.m. over songs")
 for i, m in enumerate(["M1", "T"]):
     v = TS[("pull", m)].values
     ax[1].bar(i, np.mean(v), yerr=sem(v), capsize=4, color="C0" if m == "M1" else "C3")
-    ax[1].scatter(np.full(len(v), i) + np.random.uniform(-.15, .15, len(v)), v, s=10, c="k", alpha=.5)
+    ax[1].scatter(np.full(len(v), i) + np.random.default_rng(0).uniform(-.15, .15, len(v)), v, s=10, c="k", alpha=.5)
 ax[1].set_xticks([0, 1]); ax[1].set_xticklabels(["M1 (control)", "T (B transposed)"]); ax[1].axhline(0, c="grey", lw=.5)
 ax[1].set_ylabel("chroma pull toward the transposed B"); ax[1].set_title(f"T test (p = {T2['p_pull_T_vs_M1']:.3g})")
 for g, mk in [("cross", "o"), ("same", "s")]:
