@@ -2,7 +2,7 @@
 
 We keep an old chorus **B** and let ACE-Step 1.5 generate modern sections **A** around it. Plan and module split: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
 
-This repo holds code, text specs and small result tables. **Audio, datasets, generations and model weights are not in git.** The model weights are on the team's shared drive. Music4All audio and its per-track lists must never be uploaded (research-use only).
+This repo holds code, text specs and small result tables. **Audio, datasets, generations and model weights are not in git.** The model weights are on the [team's shared drive](https://drive.google.com/drive/folders/1ks10v7iXZEDXX3nNwf0_IRWelu0AkFTD). Music4All audio and its per-track lists must never be uploaded (research-use only).
 
 ## Module 3: what leaks from B into A
 
@@ -33,7 +33,7 @@ There are two parts.
 
 ### Predict the era of any audio file (runs on your own machine)
 
-1. Download `m3_era_model/` (`model.pt` and `result.json`) from the shared drive.
+1. Download `share_m3.tar.gz` from the [shared drive](https://drive.google.com/drive/folders/1ks10v7iXZEDXX3nNwf0_IRWelu0AkFTD) and unpack it with `tar xzf share_m3.tar.gz` (this also works on Windows 10+). It contains `m3_era_model/` (`model.pt` and `result.json`), a copy of the script, the results, and a `HOWTO.txt`.
 2. Install the packages and run the script:
 
 ```bash
@@ -83,4 +83,4 @@ Numbers: `work/m3_d3/report_numbers_ft.json`. Figures: `work/m3_d3/tests_ft.png`
 
 ### Scoring new generations (e.g. Module 2's LoRA)
 
-Upload the files to the shared drive as `<song>/<method>/cand<c>.wav`, using the D3 song keys, where candidate c uses seed 2000 + 10·c (cand1 = 2010). The Module 3 owner then reruns `m3_mert.py rri`, `m3_era_ft.py apply`, `m3_rri.py` and `m3_tests.py` on the server. The new method then appears in every table next to M0, M1 and M8.
+Upload the files to the [shared drive](https://drive.google.com/drive/folders/1ks10v7iXZEDXX3nNwf0_IRWelu0AkFTD) as `<song>/<method>/cand<c>.wav`, using the D3 song keys, where candidate c uses seed 2000 + 10·c (cand1 = 2010). The Module 3 owner then reruns `m3_mert.py rri`, `m3_era_ft.py apply`, `m3_rri.py` and `m3_tests.py` on the server. The new method then appears in every table next to M0, M1 and M8.
