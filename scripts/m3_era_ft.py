@@ -12,10 +12,20 @@ accuracy. Evaluation averages logits over --crop s windows. Cross-dataset: all F
 folded to pre2000/2000s/2010s. (A first run with plain fine-tuning on 10 s crops, no LP phase, scored below the
 probe: work/era/ft/L4_s0.)
 
+Year head (--reg w): a linear year output next to the decade logits, trained on the Music4All release year
+(Huber loss on (year - 1995) / 15, weight w, class-balanced); the predicted year then comes from this head
+instead of the decade probabilities . [1972, 1985, 1995, 2005, 2015].
+Augmentation (--aug p): each training clip is pitch-shifted (+-2 semitones) with probability p and
+time-stretched (x0.87-1.15) with probability p, so phase-vocoder artifacts (as in the T and S tests) do not
+read as "old". Robustness test: mean change of the predicted year when test clips are shifted +2 semitones
+or sped up x1.1 (ideally 0).
+
 Usage (ACE-Step venv, from the project root):
   PYTHONPATH=.cache/pylib ~/ACE-Step-1.5/.venv/bin/python scripts/m3_era_ft.py cache
   ... m3_era_ft.py train --layers 4 --seed 0         -> work/era/ft/LPFT_L4_c30_s0/{model.pt,result.json}
-  ... m3_era_ft.py apply --run work/era/ft/LPFT_L4_c30_s0   -> era_probs_ft.csv in work/m3 and work/m3_d3
+  ... m3_era_ft.py train --layers 8 --lr 2e-5 --epochs 8 --reg 1 --aug 0.5 --seed 0
+  ... m3_era_ft.py reeval --run work/era/ft/LPFT_L8_c30_s0     -> year error + robustness added to result.json
+  ... m3_era_ft.py apply --run work/era/ft/LPFT_L4_c30_s0 [--name ft2]  -> era_probs_<name>.csv in work/m3 and work/m3_d3
 """
 import argparse, json, math, sys, time
 from pathlib import Path
@@ -28,6 +38,7 @@ SR, CLIP, CROP = 24000, 30, 10
 ORDER = ["60s70s", "80s", "90s", "2000s", "2010s"]
 YEAR = np.array([1972, 1985, 1995, 2005, 2015])
 FOLD = np.array([0, 0, 0, 1, 2])
+Y0, YS = 1995, 15                                           # year head target: (year - Y0) / YS
 M4A = Path.home() / "datasets/music4all/music4all/audios"
 CACHE = Path("work/era/m4a_24k_int16.npy")
 
@@ -53,7 +64,7 @@ def cache():
 
 
 class EraNet(nn.Module):
-    def __init__(self, k, n_cls=5):
+    def __init__(self, k, n_cls=5, reg=False):
         super().__init__()
         self.mert = AutoModel.from_pretrained("m-a-p/MERT-v1-95M", trust_remote_code=True)
         for p in self.mert.parameters():
@@ -63,12 +74,20 @@ class EraNet(nn.Module):
                 p.requires_grad = True
         self.w = nn.Parameter(torch.zeros(13))
         self.head = nn.Sequential(nn.LayerNorm(768), nn.Dropout(0.2), nn.Linear(768, n_cls))
+        self.yr = nn.Linear(768, 1) if reg else None
+
+    def out(self, h):
+        """Pooled features -> decade logits, plus the standardized year as a 6th column with the year head."""
+        if self.yr is None:
+            return self.head(h)
+        z = self.head[1](self.head[0](h))
+        return torch.cat([self.head[2](z), self.yr(z)], 1)
 
     def forward(self, x):                                   # x: (B, samples) float
         x = (x - x.mean(1, keepdim=True)) / torch.sqrt(x.var(1, keepdim=True) + 1e-7)
         hs = torch.stack(self.mert(x, output_hidden_states=True).hidden_states)     # (13, B, T, 768)
         h = (torch.softmax(self.w, 0)[:, None, None, None] * hs).sum(0).mean(1)
-        return self.head(h)
+        return self.out(h)
 
 
 def windows(y, sec=CROP):
@@ -84,44 +103,103 @@ def windows(y, sec=CROP):
 
 @torch.no_grad()
 def predict(model, clips, bs=8, sec=CROP):
-    """clips: list of float arrays -> mean logits over sec-s windows -> softmax probs (n, 5)."""
+    """clips: list of float arrays -> outputs averaged over sec-s windows -> (decade probs (n, 5), year (n,)).
+    The year comes from the year head if the model has one, else probs . YEAR."""
     model.eval()
     out = []
     for y in clips:
         W = torch.tensor(windows(y, sec), dtype=torch.float32).cuda()
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            lg = torch.cat([model(W[i:i + bs]) for i in range(0, len(W), bs)]).float()
-        out.append(torch.softmax(lg.mean(0), 0).cpu().numpy())
-    return np.stack(out)
+            out.append(torch.cat([model(W[i:i + bs]) for i in range(0, len(W), bs)]).float().mean(0).cpu())
+    L = torch.stack(out)
+    p = torch.softmax(L[:, :5], 1).numpy()
+    return p, (L[:, 5].numpy() * YS + Y0 if L.shape[1] > 5 else p @ YEAR)
 
 
-def evaluate(model, X, idx, y, sec=CROP):
-    p = predict(model, [X[i].astype(np.float32) / 32767 for i in idx], sec=sec)
+def year_err(yt, yp, cls):
+    """Mean absolute year error, overall and averaged over the 5 decade classes (balanced)."""
+    e = np.abs(np.asarray(yp) - np.asarray(yt))
+    return dict(mae=float(e.mean()), bal_mae=float(np.mean([e[cls == c].mean() for c in range(5)])),
+                within5=float(np.mean(e <= 5)))
+
+
+def evaluate(model, X, idx, y, sec=CROP, years=None):
+    p, yr = predict(model, [X[i].astype(np.float32) / 32767 for i in idx], sec=sec)
     pr = p.argmax(1)
-    return dict(bal_acc=balanced_accuracy_score(y, pr), within1=float(np.mean(np.abs(pr - y) <= 1)),
-                confusion=confusion_matrix(y, pr, labels=range(5)).tolist()), p
+    res = dict(bal_acc=balanced_accuracy_score(y, pr), within1=float(np.mean(np.abs(pr - y) <= 1)),
+               confusion=confusion_matrix(y, pr, labels=range(5)).tolist())
+    if years is not None:
+        res.update(year_err(years, yr, y))
+        if model.yr is not None:                # also the year read off the decade probabilities
+            res["from_probs"] = year_err(years, p @ YEAR, y)
+    return res, p
 
 
-def linear_probe_phase(model, df, y, tr, va, cw, steps=3000):
+def _shift(x, kind):
+    x = x.astype(np.float32) / 32767
+    return librosa.effects.pitch_shift(x, sr=SR, n_steps=2) if kind == "pitch+2" else librosa.effects.time_stretch(x, rate=1.1)
+
+
+def robust(model, X, idx, sec=CROP):
+    """Mean change of the predicted year when test clips are pitch-shifted +2 st or sped up x1.1 (ideally 0)."""
+    _, y0 = predict(model, [X[i].astype(np.float32) / 32767 for i in idx], sec=sec)
+    res = {}
+    for kind in ["pitch+2", "stretch1.1"]:
+        clips = Parallel(n_jobs=24)(delayed(_shift)(X[i], kind) for i in idx)
+        _, y1 = predict(model, clips, sec=sec)
+        d = y1 - y0
+        res[kind] = dict(mean_shift=float(d.mean()), sem=float(d.std(ddof=1) / np.sqrt(len(d))), mean_abs=float(np.abs(d).mean()))
+        print("robust", kind, res[kind], flush=True)
+    return res
+
+
+class Clips(torch.utils.data.Dataset):
+    """Training crops from the int16 cache, with optional pitch-shift / time-stretch augmentation."""
+    def __init__(self, idx, crop, aug):
+        self.idx, self.crop, self.aug, self.X = idx, crop, aug, None
+
+    def __len__(self):
+        return len(self.idx)
+
+    def __getitem__(self, j):
+        if self.X is None:
+            self.X = np.load(CACHE, mmap_mode="r")
+        i = self.idx[j]
+        x = self.X[i].astype(np.float32) / 32767
+        if self.aug and np.random.rand() < self.aug:
+            x = librosa.effects.pitch_shift(x, sr=SR, n_steps=np.random.uniform(-2, 2))
+        if self.aug and np.random.rand() < self.aug:
+            x = librosa.effects.time_stretch(x, rate=np.random.uniform(0.87, 1.15))
+        L = self.crop * SR
+        x = np.pad(x, (0, max(0, L - len(x))))
+        s = np.random.randint(0, len(x) - L + 1)
+        return x[s:s + L].astype(np.float32), i
+
+
+def linear_probe_phase(model, df, y, tr, va, cw, steps=3000, reg=0.0):
     """Phase 1: layer weights + head on cached time-mean MERT features (backbone untouched)."""
     Z = np.load("work/era/mert_m4a.npz")
     pos = {t: i for i, t in enumerate(Z["id"])}
     F = torch.tensor(Z["X"][[pos[t] for t in df.id]], dtype=torch.float32).cuda()     # (N, 13, 768)
-    params = [model.w] + list(model.head.parameters())
+    params = [model.w] + list(model.head.parameters()) + (list(model.yr.parameters()) if reg else [])
     opt = torch.optim.AdamW(params, lr=3e-3, weight_decay=0.05)
     lossf = nn.CrossEntropyLoss(weight=cw, label_smoothing=0.05)
     yt = torch.tensor(y).cuda()
+    tt = torch.tensor((df.release.values - Y0) / YS, dtype=torch.float32).cuda()
     best, state = -1, None
     for s in range(steps):
         model.head.train()
         ib = torch.tensor(np.random.choice(tr, 256)).cuda()
         h = (torch.softmax(model.w, 0)[None, :, None] * F[ib]).sum(1)
-        loss = lossf(model.head(h), yt[ib])
+        o = model.out(h)
+        loss = lossf(o[:, :5], yt[ib])
+        if reg:
+            loss = loss + reg * (cw[yt[ib]] * nn.functional.smooth_l1_loss(o[:, 5], tt[ib], reduction="none", beta=0.5)).mean()
         opt.zero_grad(); loss.backward(); opt.step()
         if s % 100 == 99:
             model.head.eval()
             with torch.no_grad():
-                pv = model.head((torch.softmax(model.w, 0)[None, :, None] * F[va]).sum(1)).argmax(1).cpu().numpy()
+                pv = model.out((torch.softmax(model.w, 0)[None, :, None] * F[va]).sum(1))[:, :5].argmax(1).cpu().numpy()
             v = balanced_accuracy_score(y[va], pv)
             if v > best:
                 best, state = v, [p.detach().clone() for p in params]
@@ -134,14 +212,19 @@ def linear_probe_phase(model, df, y, tr, va, cw, steps=3000):
 
 def train(a):
     torch.manual_seed(a.seed); np.random.seed(a.seed)
-    out = Path(f"work/era/ft/{'LPFT' if a.lp else 'FT'}_L{a.layers}_c{a.crop}_s{a.seed}"); out.mkdir(parents=True, exist_ok=True)
+    tag = (f"_reg{a.reg:g}" if a.reg else "") + (f"_aug{a.aug:g}" if a.aug else "")
+    out = Path(f"work/era/ft/{'LPFT' if a.lp else 'FT'}_L{a.layers}_c{a.crop}{tag}_s{a.seed}"); out.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv("work/era/m4a_era.csv")
     X = np.load(CACHE, mmap_mode="r")
     y = df.era.map(ORDER.index).values
+    tt = torch.tensor((df.release.values - Y0) / YS, dtype=torch.float32)
     tr, va, te = [np.where(df.split == s)[0] for s in ["train", "val", "test"]]
-    model = EraNet(a.layers).cuda()
+    model = EraNet(a.layers, reg=bool(a.reg)).cuda()
     cw = torch.tensor(len(tr) / (5 * np.bincount(y[tr], minlength=5)), dtype=torch.float32).cuda()
-    lp_val = linear_probe_phase(model, df, y, tr, va, cw) if a.lp else None
+    lp_val = linear_probe_phase(model, df, y, tr, va, cw, reg=a.reg) if a.lp else None
+    dl = torch.utils.data.DataLoader(Clips(tr, a.crop, a.aug), batch_size=a.bs, shuffle=True, drop_last=True,
+                                     num_workers=a.workers, persistent_workers=True,
+                                     worker_init_fn=lambda w: np.random.seed((torch.initial_seed() + w) % 2**32))
     bb = [p for n, p in model.named_parameters() if p.requires_grad and n.startswith("mert")]
     hd = [p for n, p in model.named_parameters() if p.requires_grad and not n.startswith("mert")]
     opt = torch.optim.AdamW([{"params": bb, "lr": a.lr}, {"params": hd, "lr": a.lr * 10 if a.lp else 1e-3}], weight_decay=0.01)
@@ -161,15 +244,14 @@ def train(a):
         # and adds dropout even in the frozen layers -> the head learns on features it never sees at test
         # time. Keep the backbone deterministic; only the head's dropout regularises.
         model.mert.eval()
-        perm = np.random.permutation(tr)
         tot = 0.0
-        for b in range(len(tr) // a.bs):
-            ib = np.sort(perm[b * a.bs:(b + 1) * a.bs])
-            st = np.random.randint(0, (CLIP - a.crop) * SR + 1, len(ib))
-            xb = np.stack([X[i, s:s + a.crop * SR] for i, s in zip(ib, st)]).astype(np.float32) / 32767
-            xb = torch.tensor(xb).cuda()
+        for xb, ib in dl:
+            xb, yb = xb.cuda(non_blocking=True), torch.tensor(y[ib.numpy()]).cuda()
             with torch.autocast("cuda", dtype=torch.bfloat16):
-                loss = lossf(model(xb).float(), torch.tensor(y[ib]).cuda())
+                o = model(xb).float()
+            loss = lossf(o[:, :5], yb)
+            if a.reg:
+                loss = loss + a.reg * (cw[yb] * nn.functional.smooth_l1_loss(o[:, 5], tt[ib].cuda(), reduction="none", beta=0.5)).mean()
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(bb + hd, 1.0)
@@ -183,15 +265,17 @@ def train(a):
             torch.save({n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad}, out / "model.pt")
     sd = torch.load(out / "model.pt")
     model.load_state_dict(sd, strict=False)
-    res = dict(layers=a.layers, seed=a.seed, epochs=a.epochs, lr=a.lr, crop=a.crop, lp=a.lp, best_val=best, history=hist)
-    res["test"], pt = evaluate(model, X, te, y[te], a.crop)
+    res = dict(layers=a.layers, seed=a.seed, epochs=a.epochs, lr=a.lr, crop=a.crop, lp=a.lp, reg=a.reg, aug=a.aug,
+               best_val=best, history=hist)
+    res["test"], pt = evaluate(model, X, te, y[te], a.crop, years=df.release.values[te])
+    res["robust"] = robust(model, X, te, a.crop)
     res["layer_weights"] = torch.softmax(model.w.detach().cpu(), 0).numpy().round(3).tolist()
     # cross-dataset: FMA (never seen), folded to 3 classes
     fm = pd.read_csv("work/era/fma_era.csv")
     fy = fm.era.map(["pre2000", "2000s", "2010s"].index).values
     clips = Parallel(n_jobs=24)(delayed(read)(f"data/fma_era/{t:06d}.mp3") for t in fm.track_id)
     ok = np.array([np.abs(c).max() > 0 for c in clips])
-    pf = predict(model, [c.astype(np.float32) / 32767 for c, o in zip(clips, ok) if o], sec=a.crop)
+    pf, _ = predict(model, [c.astype(np.float32) / 32767 for c, o in zip(clips, ok) if o], sec=a.crop)
     fp = FOLD[pf.argmax(1)]
     res["fma_cross"] = dict(n=int(ok.sum()), bal_acc=balanced_accuracy_score(fy[ok], fp),
                             confusion=confusion_matrix(fy[ok], fp, labels=range(3)).tolist())
@@ -204,7 +288,7 @@ def apply(a):
     import os
     sys.path.insert(0, "scripts")
     cfg = json.load(open(Path(a.run) / "result.json"))
-    model = EraNet(cfg["layers"]).cuda()
+    model = EraNet(cfg["layers"], reg=bool(cfg.get("reg"))).cuda()
     model.load_state_dict(torch.load(Path(a.run) / "model.pt"), strict=False)
     from multi_methods import load, fit, SR as S48
     for st in ["multi", "d3"]:
@@ -234,16 +318,31 @@ def apply(a):
                     continue
                 sm = G.song(k, m) if st == "d3" and m in ("T", "S") else s
                 clips.append(cut(f, sm, "A")); keys.append(f"{k}|{m}|{f.stem}")
-        p = predict(model, clips, sec=cfg.get("crop", CROP))
-        E = pd.DataFrame(p, columns=ORDER); E.insert(0, "key", keys); E["exp_year"] = p @ YEAR
-        E.to_csv(W / "era_probs_ft.csv", index=False)
+        p, yr = predict(model, clips, sec=cfg.get("crop", CROP))
+        E = pd.DataFrame(p, columns=ORDER); E.insert(0, "key", keys); E["exp_year"] = yr
+        E.to_csv(W / f"era_probs_{a.name}.csv", index=False)
         E[["s", "m", "c"]] = E.key.str.split("|", expand=True)
         print(W, "\n", E.groupby("m").exp_year.mean().round(1).to_string(), flush=True)
 
 
+def reeval(a):
+    """Year error and robustness for an existing run (e.g. one trained before these metrics existed)."""
+    cfg = json.load(open(Path(a.run) / "result.json"))
+    model = EraNet(cfg["layers"], reg=bool(cfg.get("reg"))).cuda()
+    model.load_state_dict(torch.load(Path(a.run) / "model.pt"), strict=False)
+    df = pd.read_csv("work/era/m4a_era.csv")
+    X = np.load(CACHE, mmap_mode="r")
+    y = df.era.map(ORDER.index).values
+    te = np.where(df.split == "test")[0]
+    cfg["test"], _ = evaluate(model, X, te, y[te], cfg.get("crop", CROP), years=df.release.values[te])
+    cfg["robust"] = robust(model, X, te, cfg.get("crop", CROP))
+    json.dump(cfg, open(Path(a.run) / "result.json", "w"), indent=1, default=float)
+    print(json.dumps({k: cfg[k] for k in ["test", "robust"]}, default=float))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["cache", "train", "apply"])
+    ap.add_argument("mode", choices=["cache", "train", "apply", "reeval"])
     ap.add_argument("--layers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--epochs", type=int, default=5)
@@ -251,6 +350,10 @@ if __name__ == "__main__":
     ap.add_argument("--lr", type=float, default=1e-5)
     ap.add_argument("--crop", type=int, default=30, help="training/eval window in seconds (30 = whole clip)")
     ap.add_argument("--lp", type=int, default=1, help="1 = LP-FT (probe phase first)")
+    ap.add_argument("--reg", type=float, default=0, help="weight of the year-regression loss (0 = no year head)")
+    ap.add_argument("--aug", type=float, default=0, help="probability of pitch-shift and of time-stretch per clip")
+    ap.add_argument("--workers", type=int, default=24, help="data-loader processes (augmentation runs here)")
     ap.add_argument("--run")
+    ap.add_argument("--name", default="ft", help="apply: writes era_probs_<name>.csv (select with M3_ERA=<name>)")
     a = ap.parse_args()
-    {"cache": lambda: cache(), "train": lambda: train(a), "apply": lambda: apply(a)}[a.mode]()
+    {"cache": lambda: cache(), "train": lambda: train(a), "apply": lambda: apply(a), "reeval": lambda: reeval(a)}[a.mode]()
